@@ -29,7 +29,7 @@ const RUNTIME_KEYS = [
 /** Play the bridge: answer the next settings request with `detail`. */
 function answerWith(detail) {
   const responder = () => {
-    docEl.dispatchEvent(new CustomEvent('VSC_SETTINGS_READY', { detail }));
+    docEl.dispatchEvent(new CustomEvent('VSC_SETTINGS_READY', { detail: JSON.stringify(detail) }));
   };
   docEl.addEventListener('VSC_REQUEST_SETTINGS', responder, { once: true });
 }
@@ -145,7 +145,7 @@ describe('VideoSpeedConfig — MAIN world (runtime settings)', () => {
 
     docEl.dispatchEvent(
       new CustomEvent('VSC_STORAGE_CHANGED', {
-        detail: { startHidden: { newValue: true }, lastSpeed: { newValue: 3 } },
+        detail: JSON.stringify({ startHidden: { newValue: true }, lastSpeed: { newValue: 3 } }),
       })
     );
 
@@ -156,7 +156,7 @@ describe('VideoSpeedConfig — MAIN world (runtime settings)', () => {
   it('asks the bridge to remember a speed the user chose', async () => {
     vi.useFakeTimers();
     const requests = [];
-    const onWrite = (event) => requests.push(event.detail);
+    const onWrite = (event) => requests.push(JSON.parse(event.detail));
     docEl.addEventListener('VSC_WRITE_STORAGE', onWrite);
     const config = new VideoSpeedConfig();
     answerWith({ settings: { initialSpeed: null, rememberSpeed: true } });

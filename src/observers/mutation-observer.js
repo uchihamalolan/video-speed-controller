@@ -111,9 +111,15 @@ class VideoMutationObserver {
 
     if (lane.idleCallbackId === null) {
       const flush = () => this.flushLane(lane);
-      lane.idleCallbackId = lane.idleOptions
-        ? requestIdleCallback(flush, lane.idleOptions)
-        : requestIdleCallback(flush);
+      // Older WebKit versions lack the idle callback API. Keep batching
+      // mutations and cancel the matching timer during teardown.
+      if (typeof requestIdleCallback !== 'function') {
+        lane.idleCallbackId = setTimeout(flush, 16);
+      } else {
+        lane.idleCallbackId = lane.idleOptions
+          ? requestIdleCallback(flush, lane.idleOptions)
+          : requestIdleCallback(flush);
+      }
     }
   }
 
@@ -454,8 +460,12 @@ class VideoMutationObserver {
     this.stopped = true;
 
     for (const lane of [this.documentLane, this.shadowLane]) {
-      if (lane.idleCallbackId !== null && typeof cancelIdleCallback === 'function') {
-        cancelIdleCallback(lane.idleCallbackId);
+      if (lane.idleCallbackId !== null) {
+        if (typeof cancelIdleCallback === 'function') {
+          cancelIdleCallback(lane.idleCallbackId);
+        } else {
+          clearTimeout(lane.idleCallbackId);
+        }
       }
       this.resetLane(lane);
     }

@@ -411,10 +411,10 @@ describe('Inject', () => {
       for (const type of ['SET_SPEED', 'ADJUST_SPEED', 'RESET_SPEED', 'TOGGLE_DISPLAY']) {
         document.documentElement.dispatchEvent(
           new CustomEvent('VSC_MESSAGE', {
-            detail: {
+            detail: JSON.stringify({
               type: window.VSC.Constants.MESSAGE_TYPES[type],
               payload: { speed: 2, delta: 0.1 },
-            },
+            }),
           })
         );
       }
@@ -496,7 +496,7 @@ describe('Inject', () => {
 
     document.documentElement.dispatchEvent(
       new CustomEvent('VSC_STORAGE_CHANGED', {
-        detail: { customCSS: { newValue: 'vsc-controller { color: red; }' } },
+        detail: JSON.stringify({ customCSS: { newValue: 'vsc-controller { color: red; }' } }),
       })
     );
 
@@ -516,7 +516,7 @@ describe('Inject', () => {
 
     document.documentElement.dispatchEvent(
       new CustomEvent('VSC_STORAGE_CHANGED', {
-        detail: { customCSS: { newValue: '' } },
+        detail: JSON.stringify({ customCSS: { newValue: '' } }),
       })
     );
 

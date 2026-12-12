@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",
+    "safari": "npm run build && bash scripts/safari.sh",
     "prebuild": "node scripts/clean.mjs dist",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit/",

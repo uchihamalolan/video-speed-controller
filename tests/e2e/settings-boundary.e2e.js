@@ -36,7 +36,7 @@ async function recordBridgeEvents(page) {
         (event) => {
           window.__bridgeEvents.push({
             type,
-            detail: JSON.parse(JSON.stringify(event.detail ?? null)),
+            detail: JSON.parse(event.detail),
           });
         },
         true
@@ -241,7 +241,7 @@ export default async function runSettingsBoundaryE2ETests() {
       const ask = (lastSpeed) =>
         page.evaluate((speed) => {
           document.documentElement.dispatchEvent(
-            new CustomEvent('VSC_WRITE_STORAGE', { detail: { lastSpeed: speed } })
+            new CustomEvent('VSC_WRITE_STORAGE', { detail: JSON.stringify({ lastSpeed: speed }) })
           );
         }, lastSpeed);
 

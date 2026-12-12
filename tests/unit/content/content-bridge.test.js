@@ -39,22 +39,6 @@ const RUNTIME_SETTINGS_KEYS = [
 
 // --- Minimal test infrastructure ---
 
-/**
- * MV3 bridge uses promise-returning chrome.storage calls — wrap the callback
- * mock. Returns a function that puts the callback versions back.
- */
-function promisifyChromeMock() {
-  const { sync } = globalThis.chrome.storage;
-  const original = { get: sync.get, set: sync.set };
-  for (const method of ['get', 'set']) {
-    sync[method] = (arg, callback) =>
-      typeof callback === 'function'
-        ? original[method](arg, callback)
-        : new Promise((resolve) => original[method](arg, resolve));
-  }
-  return () => Object.assign(sync, original);
-}
-
 /** Track docEl listeners so afterEach can remove bridge- and test-registered ones. */
 function interceptDocEl() {
   const registered = [];
@@ -139,7 +123,7 @@ async function loadBridgeWithPendingRead() {
 function collectEvents(...names) {
   const events = [];
   for (const name of names) {
-    docEl.addEventListener(name, (e) => events.push({ type: name, detail: e.detail }));
+    docEl.addEventListener(name, (e) => events.push({ type: name, detail: JSON.parse(e.detail) }));
   }
   return events;
 }
@@ -160,7 +144,7 @@ async function handshake() {
 
 /** Ask, as a page would, for a speed to be remembered. */
 async function requestRemember(detail) {
-  docEl.dispatchEvent(new CustomEvent('VSC_WRITE_STORAGE', { detail }));
+  docEl.dispatchEvent(new CustomEvent('VSC_WRITE_STORAGE', { detail: JSON.stringify(detail) }));
   await vi.advanceTimersByTimeAsync(20);
 }
 
@@ -172,14 +156,12 @@ function visit(href) {
 // --- Tests ---
 
 describe('content-bridge', () => {
-  let restoreChromeMock = null;
   let cleanupIntercept = null;
 
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     installChromeMock();
     resetMockStorage();
-    restoreChromeMock = promisifyChromeMock();
     cleanupIntercept = interceptDocEl();
     // Every test states the profile it needs; the baseline is a fresh install.
     store({});
@@ -189,7 +171,6 @@ describe('content-bridge', () => {
     cleanupIntercept();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    restoreChromeMock();
     vi.useRealTimers();
     cleanupChromeMock();
   });

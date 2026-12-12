@@ -38,6 +38,9 @@ export const chromeMock = {
   storage: {
     sync: {
       get: (keys, callback) => {
+        if (!callback) {
+          return new Promise((resolve) => chromeMock.storage.sync.get(keys, resolve));
+        }
         // Simulate async behavior
         later(() => {
           const result =
@@ -51,6 +54,9 @@ export const chromeMock = {
         });
       },
       set: (items, callback) => {
+        if (!callback) {
+          return new Promise((resolve) => chromeMock.storage.sync.set(items, resolve));
+        }
         // Build changes object BEFORE mutating storage (mirrors real chrome behavior)
         const changes = {};
         for (const [key, newValue] of Object.entries(items)) {
@@ -69,11 +75,17 @@ export const chromeMock = {
         later(() => callback && callback());
       },
       remove: (keys, callback) => {
+        if (!callback) {
+          return new Promise((resolve) => chromeMock.storage.sync.remove(keys, resolve));
+        }
         const keysArray = Array.isArray(keys) ? keys : [keys];
         keysArray.forEach((key) => delete mockStorage[key]);
         later(() => callback && callback());
       },
       clear: (callback) => {
+        if (!callback) {
+          return new Promise((resolve) => chromeMock.storage.sync.clear(resolve));
+        }
         Object.keys(mockStorage).forEach((key) => delete mockStorage[key]);
         later(() => callback && callback());
       },

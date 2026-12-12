@@ -1,3 +1,6 @@
+import { readDetail } from '../utils/bridge-detail.js';
+import { extension } from '../utils/extension.js';
+
 /**
  * Storage access for both sides of the content-script boundary.
  *
@@ -14,13 +17,13 @@ if (!window.VSC.StorageManager) {
   const docEl = document.documentElement;
 
   /** True when chrome.storage.sync is available (extension contexts). */
-  const hasChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
+  const storage = extension?.storage;
 
   class StorageManager {
     static errorCallback = null;
 
     /** True in MAIN world, where the content bridge is the only way to storage. */
-    static isBridged = !hasChrome;
+    static isBridged = !storage?.sync;
 
     /**
      * Register error callback for monitoring storage failures
@@ -45,7 +48,7 @@ if (!window.VSC.StorageManager) {
         const onReady = (e) => {
           docEl.removeEventListener('VSC_SETTINGS_READY', onReady);
           clearTimeout(timeout);
-          const detail = e.detail;
+          const detail = readDetail(e);
 
           // Missing bridge data means settings authorization is unknown. Fail
           // closed rather than initializing with defaults on a disabled site.
@@ -96,12 +99,16 @@ if (!window.VSC.StorageManager) {
      * @returns {Promise<Object>} Storage data
      */
     static async get(defaults = {}) {
-      return new Promise((resolve) => {
-        chrome.storage.sync.get(defaults, (storage) => {
-          window.VSC.logger?.debug?.('StorageManager: settings from chrome.storage');
-          resolve(storage);
-        });
-      });
+      return storage.sync.get(defaults);
+    }
+
+    static async save(operation, context) {
+      try {
+        await operation();
+      } catch (error) {
+        this.errorCallback?.(error, context);
+        throw error;
+      }
     }
 
     /**
@@ -111,24 +118,8 @@ if (!window.VSC.StorageManager) {
      * @returns {Promise<void>}
      */
     static async set(data) {
-      if (hasChrome) {
-        return new Promise((resolve, reject) => {
-          chrome.storage.sync.set(data, () => {
-            if (chrome.runtime.lastError) {
-              const error = new Error(`Storage failed: ${chrome.runtime.lastError.message}`);
-              window.VSC.logger?.error?.(
-                `Chrome storage save failed: ${chrome.runtime.lastError.message}`
-              );
-              if (this.errorCallback) {
-                this.errorCallback(error, data);
-              }
-              reject(error);
-              return;
-            }
-            window.VSC.logger?.debug?.('StorageManager: saved to chrome.storage');
-            resolve();
-          });
-        });
+      if (storage?.sync) {
+        return this.save(() => storage.sync.set(data), data);
       }
 
       // Only lastSpeed can cross the trust boundary to chrome.storage
@@ -137,7 +128,7 @@ if (!window.VSC.StorageManager) {
         const speed = data.lastSpeed;
         if (typeof speed === 'number' && Number.isFinite(speed)) {
           docEl.dispatchEvent(
-            new CustomEvent('VSC_WRITE_STORAGE', { detail: { lastSpeed: speed } })
+            new CustomEvent('VSC_WRITE_STORAGE', { detail: JSON.stringify({ lastSpeed: speed }) })
           );
         } else {
           window.VSC.logger?.warn?.('StorageManager.set: invalid lastSpeed value');
@@ -155,22 +146,7 @@ if (!window.VSC.StorageManager) {
      * @returns {Promise<void>}
      */
     static async remove(keys) {
-      return new Promise((resolve, reject) => {
-        chrome.storage.sync.remove(keys, () => {
-          if (chrome.runtime.lastError) {
-            const error = new Error(`Storage remove failed: ${chrome.runtime.lastError.message}`);
-            window.VSC.logger?.error?.(
-              `Chrome storage remove failed: ${chrome.runtime.lastError.message}`
-            );
-            if (this.errorCallback) {
-              this.errorCallback(error, { removedKeys: keys });
-            }
-            reject(error);
-            return;
-          }
-          resolve();
-        });
-      });
+      return this.save(() => storage.sync.remove(keys), { removedKeys: keys });
     }
 
     /**
@@ -178,22 +154,7 @@ if (!window.VSC.StorageManager) {
      * @returns {Promise<void>}
      */
     static async clear() {
-      return new Promise((resolve, reject) => {
-        chrome.storage.sync.clear(() => {
-          if (chrome.runtime.lastError) {
-            const error = new Error(`Storage clear failed: ${chrome.runtime.lastError.message}`);
-            window.VSC.logger?.error?.(
-              `Chrome storage clear failed: ${chrome.runtime.lastError.message}`
-            );
-            if (this.errorCallback) {
-              this.errorCallback(error, { operation: 'clear' });
-            }
-            reject(error);
-            return;
-          }
-          resolve();
-        });
-      });
+      return this.save(() => storage.sync.clear(), { operation: 'clear' });
     }
 
     /**
@@ -202,14 +163,14 @@ if (!window.VSC.StorageManager) {
      * @param {Function} callback - Callback with changes in chrome.storage.onChanged format
      */
     static onChanged(callback) {
-      if (hasChrome) {
-        chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (storage?.sync) {
+        storage.onChanged.addListener((changes, areaName) => {
           if (areaName === 'sync') {
             callback(changes);
           }
         });
       } else {
-        docEl.addEventListener('VSC_STORAGE_CHANGED', (e) => callback(e.detail));
+        docEl.addEventListener('VSC_STORAGE_CHANGED', (e) => callback(readDetail(e) ?? {}));
       }
     }
   }

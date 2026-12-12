@@ -10,6 +10,7 @@ local
 AGENTS*.md
 
 # Build artifacts
+/safari/
 dist
 release
 tests/e2e/screenshots

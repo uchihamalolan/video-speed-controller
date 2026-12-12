@@ -1,35 +1,39 @@
-# [Install from Chrome Web Store][chrome-web-store-link]
+# Video Speed Controller for Safari
 
-[![Chrome Web Store][chrome-web-store-version]][chrome-web-store-link] [![Chrome Web Store Users][chrome-web-store-users-badge]][chrome-web-store-link] [![Chrome Web Store Users][chrome-web-store-stars]][chrome-web-store-link]  
+This macOS port uses the original popup, settings editor, keyboard shortcuts and
+draggable overlay from [Video Speed Controller 0.11.2](https://github.com/igrigorik/videospeed/tree/f586f0ef97f82d41fa590730373fcc511db4d27f)
+under the MIT license. It targets Safari 18 or later for MAIN-world content
+scripts. Native Safari verification is pending.
 
-**Video Speed Controller** gives you fine-grained control over any HTML5 video
-or audio element, on any site.
+## Run on a Mac
 
-## The science of accelerated playback
+Install Xcode and Node.js 24.15 or newer in the 24.x series. Open Xcode once
+to finish installation. From the repository directory run
 
-**TL;DR** -- faster playback translates to better engagement and retention.
+```sh
+PUPPETEER_SKIP_DOWNLOAD=true npm ci
+npm run safari
+```
 
-The average adult reads at [250-300 words per minute][wpm-study] (wpm). Speech
-averages ~150 wpm; slide presentations often closer to 100 wpm. Given the
-choice, most viewers [speed up playback to ~1.3-1.5x][ms-study] to close the
-gap. Accelerated viewing [keeps attention longer][byu-study] -- faster delivery
-means higher engagement. With practice, many settle at 2x or above and find it
-[uncomfortable to return to 1x][mit-study].
+The command builds the extension in `dist/` and uses Apple's Safari Web
+Extension Packager to generate and open a macOS project in `safari/`.
+Subsequent runs reuse the project. Select the app scheme and My Mac in Xcode,
+choose your signing team for both targets if required, and press Command-R.
+For an unsigned development build, enable developer features in Safari's
+Advanced settings and allow unsigned extensions in Developer settings.
 
-[wpm-study]: http://www.paperbecause.com/PIOP/files/f7/f7bb6bc5-2c4a-466f-9ae7-b483a2c0dca4.pdf
-[ms-study]: http://research.microsoft.com/en-us/um/redmond/groups/coet/compression/chi99/paper.pdf
-[byu-study]: http://www.enounce.com/docs/BYUPaper020319.pdf
-[mit-study]: http://alumni.media.mit.edu/~barons/html/avios92.html#beasleyalteredspeech
+Enable Video Speed Controller in Safari > Settings > Extensions, grant access
+to the video site and any embedded player hosts, then reload the tab.
+Check the overlay, S/D and R shortcuts, toolbar presets, and settings persistence
+after a reload. Safari stores these preferences on the current device.
 
-HTML5 media elements expose a native playback rate API, but most players hide
-or artificially limit it. Speed adjustments should be effortless and frequent:
-we don't read at a fixed pace, and we shouldn't watch at one either.
-
+Use `npm run build` followed by another Xcode run after editing the extension.
+Run `npm test` and `npm run lint` for the JavaScript checks.
 
 ## Features
 
-- **Universal** - works on any site with HTML5 media: YouTube, Netflix,
-  Coursera, podcasts, local files, etc.
+- **Universal** - controls HTML5 media on permitted HTTP and HTTPS sites: YouTube, Netflix,
+  Coursera, podcasts, etc.
 - **Video and audio** - controls both `<video>` and `<audio>` elements.
 - **Fine-grained speed** - 0.07x to 16x in configurable increments.
 - **Per-site speed rules** - set a default playback speed for specific domains
@@ -68,11 +72,3 @@ for them to take effect.
 ## License
 
 (MIT License) - Copyright (c) 2014 Ilya Grigorik
-
-[chrome-web-store-version]: https://img.shields.io/chrome-web-store/v/nffaoalbilbmmfgbnbgppjihopabppdk?label=Chrome%20Web%20Store
-[chrome-web-store-users-badge]: https://img.shields.io/chrome-web-store/users/nffaoalbilbmmfgbnbgppjihopabppdk
-[chrome-web-store-stars]: https://img.shields.io/chrome-web-store/stars/nffaoalbilbmmfgbnbgppjihopabppdk
-[github-release-badge]: https://img.shields.io/github/v/release/igrigorik/videospeed
-
-[chrome-web-store-link]: https://chromewebstore.google.com/detail/video-speed-controller/nffaoalbilbmmfgbnbgppjihopabppdk
-[github-release-link]: https://github.com/igrigorik/videospeed/releases

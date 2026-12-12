@@ -64,7 +64,7 @@ describe('StorageManager — MAIN world (CustomEvent paths)', () => {
     /** Play the bridge: answer the next settings request with `detail`. */
     function answerWith(detail) {
       const responder = () => {
-        docEl.dispatchEvent(new CustomEvent('VSC_SETTINGS_READY', { detail }));
+        docEl.dispatchEvent(new CustomEvent('VSC_SETTINGS_READY', { detail: JSON.stringify(detail) }));
       };
       docEl.addEventListener('VSC_REQUEST_SETTINGS', responder, { once: true });
     }
@@ -106,7 +106,7 @@ describe('StorageManager — MAIN world (CustomEvent paths)', () => {
   describe('set()', () => {
     it('dispatches VSC_WRITE_STORAGE for lastSpeed', async () => {
       const dispatched = vi.fn();
-      const handler = (e) => dispatched(e.detail);
+      const handler = (e) => dispatched(JSON.parse(e.detail));
       docEl.addEventListener('VSC_WRITE_STORAGE', handler);
 
       await StorageManager.set({ lastSpeed: 2.5 });
@@ -165,7 +165,7 @@ describe('StorageManager — MAIN world (CustomEvent paths)', () => {
       const changes = {
         startHidden: { newValue: true },
       };
-      docEl.dispatchEvent(new CustomEvent('VSC_STORAGE_CHANGED', { detail: changes }));
+      docEl.dispatchEvent(new CustomEvent('VSC_STORAGE_CHANGED', { detail: JSON.stringify(changes) }));
 
       expect(callback).toHaveBeenCalledOnce();
       expect(callback).toHaveBeenCalledWith(changes);
