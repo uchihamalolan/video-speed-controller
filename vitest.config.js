@@ -1,4 +1,7 @@
+import { prepareSources } from './scripts/sources.mjs';
 import { defineConfig } from 'vitest/config';
+
+prepareSources();
 
 export default defineConfig({
   test: {

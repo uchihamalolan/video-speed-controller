@@ -67,8 +67,8 @@ the overlay's appearance. Click **Save** and reload the affected tabs.
 
 ## Build from source
 
-For contributors, use Node.js 24.15 or newer in the 24.x series. From the
-repository directory, run
+For contributors, install Git and Node.js 24.15 or newer in the 24.x series.
+From the repository directory, run
 
 ```sh
 PUPPETEER_SKIP_DOWNLOAD=true npm ci
@@ -78,6 +78,14 @@ npm run userscript
 The build creates `release/userscripts/Video Speed Controller.user.js`.
 Copy that file into your Userscripts folder to test local changes. Generated
 files are excluded from Git.
+
+### Keep up with the Chrome extension
+
+The original Chrome source lives in `upstream/`. Safari additions live in
+`safari/src/` and compatibility edits in `patches/`. With a local clone of
+the original repository at `../videospeed`, run `npm run sync-upstream -- --check`
+to preview an update. See [Updating the Chrome source](docs/upstream.md)
+for the sync procedure and how to handle conflicts.
 
 ### Publish a release
 
@@ -113,8 +121,7 @@ both targets if needed, and press Command–R. For an unsigned build, enable
 packaging tools are unavailable, the command builds a ZIP in `release/`
 for temporary installation.
 
-Run `npm test` and `npm run lint` for the JavaScript checks. After building,
-run `node tests/e2e/validate-extension.js` to check the extension package.
+Run `npm run verify` for lint, tests, the Userscripts build, and package validation.
 
 ## License
 

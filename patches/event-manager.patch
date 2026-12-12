@@ -1,0 +1,19 @@
+diff --git a/src/utils/event-manager.js b/src/utils/event-manager.js
+index a138317..4fe686d 100644
+--- a/src/utils/event-manager.js
++++ b/src/utils/event-manager.js
+@@ -240,9 +240,13 @@ class EventManager {
+    * @private
+    */
+   isTypingContext(target) {
+     return (
+-      target.nodeName === 'INPUT' || target.nodeName === 'TEXTAREA' || target.isContentEditable
++      target.nodeName === 'INPUT' ||
++      target.nodeName === 'TEXTAREA' ||
++      target.isContentEditable ||
++      // The userscript's closed shadow root retargets settings input to its host.
++      target.hasAttribute?.('data-vsc-panel')
+     );
+   }
+ 
+   /**

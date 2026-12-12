@@ -5,33 +5,37 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "dev": "node scripts/build.mjs --watch",
+    "dev": "node --watch-path=upstream --watch-path=patches --watch-path=safari/src scripts/build.mjs",
     "safari": "npm run build && bash scripts/safari.sh",
     "prebuild": "node scripts/clean.mjs dist",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit/",
     "test:integration": "vitest run tests/integration/",
+    "test:safari": "npm run userscript && node tests/e2e/validate-extension.js && node --test tests/safari/*.test.js",
+    "verify": "npm run lint && npm test && npm run test:safari",
     "test:tlc": "node scripts/tlc.mjs",
     "test:e2e": "npm run build && node tests/e2e/run-e2e.js",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint \"src/**/*.js\" \"tests/**/*.js\"",
-    "lint:fix": "eslint \"src/**/*.js\" \"tests/**/*.js\" --fix",
-    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
+    "lint": "npm run prepare:safari && eslint \"build/safari/src/**/*.js\" \"tests/**/*.js\"",
+    "lint:fix": "eslint \"safari/src/**/*.js\" \"tests/**/*.js\" --fix",
+    "format": "prettier --write \"safari/src/**/*.js\" \"tests/**/*.js\"",
     "build:release": "node scripts/build.mjs --release",
     "prerelease": "npm run clean && npm run lint && npm test && npm run test:tlc",
     "release": "npm run build:release && node scripts/package-release.js",
     "release:github": "node scripts/github-release.js",
-    "clean": "node scripts/clean.mjs dist release",
+    "clean": "node scripts/clean.mjs dist release build/safari",
     "prepare": "husky",
+    "prepare:safari": "node scripts/prepare-safari.mjs",
+    "sync-upstream": "node scripts/sync-upstream.mjs",
     "userscript": "npm run build && node scripts/build-userscript.mjs"
   },
   "lint-staged": {
-    "*.js": [
+    "{safari/src,tests}/**/*.js": [
       "eslint --fix",
       "prettier --write"
     ],
-    "*.{json,md,css,html}": [
+    "!(upstream)/**/*.{json,md,css,html}": [
       "prettier --write"
     ]
   },

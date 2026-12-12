@@ -7,7 +7,7 @@
  * private settings and assert that the projection stays the same.
  */
 
-import { defaultKeyBindings } from '../../../src/utils/key-maps.js';
+import { defaultKeyBindings } from '../../../build/safari/src/utils/key-maps.js';
 import {
   DEFAULT_LAST_SPEED,
   LOG_LEVELS,
@@ -18,7 +18,7 @@ import {
   preferenceChanges,
   projectPreferences,
   resolveRuntimeSettings,
-} from '../../../src/utils/runtime-settings.js';
+} from '../../../build/safari/src/utils/runtime-settings.js';
 
 const PAGE = 'https://video.example/watch?v=1';
 

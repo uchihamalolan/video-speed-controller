@@ -1,13 +1,12 @@
-import { extension } from '../../utils/extension.js';
 import { MESSAGE_TYPES } from '../../utils/messages.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // Load settings and initialize speed controls
-  loadSettingsAndInitialize().catch(() => setStatusMessage('Could not load settings.'));
+  loadSettingsAndInitialize();
 
   // Settings button event listener
   document.querySelector('#config').addEventListener('click', () => {
-    extension.runtime.openOptionsPage().catch(() => setStatusMessage('Could not open settings.'));
+    chrome.runtime.openOptionsPage();
   });
 
   // Power button toggle event listener
@@ -17,14 +16,23 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleEnabled(!isCurrentlyEnabled, settingsSavedReloadMessage);
   });
 
-  async function toggleEnabled(enabled, callback) {
-    try {
-      await extension.storage.sync.set({ enabled });
-      toggleEnabledUI(enabled);
-      callback(enabled);
-    } catch {
-      setStatusMessage('Could not save settings.');
-    }
+  // Initialize enabled state
+  chrome.storage.sync.get({ enabled: true }, (storage) => {
+    toggleEnabledUI(storage.enabled);
+  });
+
+  function toggleEnabled(enabled, callback) {
+    chrome.storage.sync.set(
+      {
+        enabled: enabled,
+      },
+      () => {
+        toggleEnabledUI(enabled);
+        if (callback) {
+          callback(enabled);
+        }
+      }
+    );
   }
 
   function toggleEnabledUI(enabled) {
@@ -46,35 +54,35 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Load settings and initialize UI
-  async function loadSettingsAndInitialize() {
-    const storage = await extension.storage.sync.get(null);
-    toggleEnabledUI(storage.enabled !== false);
-    // Find the step values from keyBindings
-    let slowerStep = 0.1;
-    let fasterStep = 0.1;
-    let resetSpeed = 1.0;
+  function loadSettingsAndInitialize() {
+    chrome.storage.sync.get(null, (storage) => {
+      // Find the step values from keyBindings
+      let slowerStep = 0.1;
+      let fasterStep = 0.1;
+      let resetSpeed = 1.0;
 
-    if (storage.keyBindings && Array.isArray(storage.keyBindings)) {
-      const slowerBinding = storage.keyBindings.find((kb) => kb.action === 'slower');
-      const fasterBinding = storage.keyBindings.find((kb) => kb.action === 'faster');
-      const fastBinding = storage.keyBindings.find((kb) => kb.action === 'fast');
+      if (storage.keyBindings && Array.isArray(storage.keyBindings)) {
+        const slowerBinding = storage.keyBindings.find((kb) => kb.action === 'slower');
+        const fasterBinding = storage.keyBindings.find((kb) => kb.action === 'faster');
+        const fastBinding = storage.keyBindings.find((kb) => kb.action === 'fast');
 
-      if (slowerBinding && typeof slowerBinding.value === 'number') {
-        slowerStep = slowerBinding.value;
+        if (slowerBinding && typeof slowerBinding.value === 'number') {
+          slowerStep = slowerBinding.value;
+        }
+        if (fasterBinding && typeof fasterBinding.value === 'number') {
+          fasterStep = fasterBinding.value;
+        }
+        if (fastBinding && typeof fastBinding.value === 'number') {
+          resetSpeed = fastBinding.value;
+        }
       }
-      if (fasterBinding && typeof fasterBinding.value === 'number') {
-        fasterStep = fasterBinding.value;
-      }
-      if (fastBinding && typeof fastBinding.value === 'number') {
-        resetSpeed = fastBinding.value;
-      }
-    }
 
-    // Update the UI with dynamic values
-    updateSpeedControlsUI(slowerStep, fasterStep, resetSpeed);
+      // Update the UI with dynamic values
+      updateSpeedControlsUI(slowerStep, fasterStep, resetSpeed);
 
-    // Initialize event listeners
-    initializeSpeedControls();
+      // Initialize event listeners
+      initializeSpeedControls();
+    });
   }
 
   function updateSpeedControlsUI(slowerStep, fasterStep, resetSpeed) {
@@ -104,39 +112,48 @@ document.addEventListener('DOMContentLoaded', () => {
     // Set up speed control button listeners
     document.querySelector('#speed-decrease').addEventListener('click', function () {
       const delta = parseFloat(this.dataset.delta);
-      sendCommand(MESSAGE_TYPES.ADJUST_SPEED, { delta });
+      adjustSpeed(delta);
     });
 
     document.querySelector('#speed-increase').addEventListener('click', function () {
       const delta = parseFloat(this.dataset.delta);
-      sendCommand(MESSAGE_TYPES.ADJUST_SPEED, { delta });
+      adjustSpeed(delta);
     });
 
     document.querySelector('#speed-reset').addEventListener('click', function () {
       // Set directly to preferred speed instead of toggling
       const preferredSpeed = parseFloat(this.textContent);
-      sendCommand(MESSAGE_TYPES.SET_SPEED, { speed: preferredSpeed });
+      setSpeed(preferredSpeed);
     });
 
     // Set up preset button listeners
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', function () {
         const speed = parseFloat(this.dataset.speed);
-        sendCommand(MESSAGE_TYPES.SET_SPEED, { speed });
+        setSpeed(speed);
       });
     });
   }
 
-  async function sendCommand(type, payload) {
-    try {
-      const [tab] = await extension.tabs.query({ active: true, currentWindow: true });
-      if (typeof tab?.id !== 'number') {
-        setStatusMessage('No active tab.');
-        return;
+  function setSpeed(speed) {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+          type: MESSAGE_TYPES.SET_SPEED,
+          payload: { speed: speed },
+        });
       }
-      await extension.tabs.sendMessage(tab.id, { type, payload });
-    } catch {
-      setStatusMessage('Allow site access and reload.');
-    }
+    });
+  }
+
+  function adjustSpeed(delta) {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+          type: MESSAGE_TYPES.ADJUST_SPEED,
+          payload: { delta: delta },
+        });
+      }
+    });
   }
 });

@@ -1,4 +1,3 @@
-import { extension } from './utils/extension.js';
 /**
  * Update extension icon based on enabled state
  * @param {boolean} enabled - Whether extension is enabled
@@ -6,7 +5,7 @@ import { extension } from './utils/extension.js';
 async function updateIcon(enabled) {
   try {
     const suffix = enabled ? '' : '_disabled';
-    await extension.action.setIcon({
+    await chrome.action.setIcon({
       path: {
         19: `assets/icons/icon19${suffix}.png`,
         38: `assets/icons/icon38${suffix}.png`,
@@ -24,7 +23,7 @@ async function updateIcon(enabled) {
  */
 async function initializeIcon() {
   try {
-    const storage = await extension.storage.sync.get({ enabled: true });
+    const storage = await chrome.storage.sync.get({ enabled: true });
     await updateIcon(storage.enabled);
   } catch (error) {
     console.error('Failed to initialize icon:', error);
@@ -62,7 +61,7 @@ async function migrateConfig() {
   ];
 
   try {
-    await extension.storage.sync.remove(DEPRECATED_KEYS);
+    await chrome.storage.sync.remove(DEPRECATED_KEYS);
     console.log('[VSC] Config migrated to current version');
   } catch (error) {
     console.error('[VSC] Config migration failed:', error);
@@ -72,7 +71,7 @@ async function migrateConfig() {
 // ---------------------------------------------------------------------------
 // Key-binding schema v2 migration: keyCode integers → event.code strings
 // ---------------------------------------------------------------------------
-// Runs in the background service worker (direct extension.storage.sync access,
+// Runs in the background service worker (direct chrome.storage.sync access,
 // guaranteed persistence). Content scripts that load before this completes
 // use the legacy keyCode fallback path in event-manager.js.
 
@@ -93,11 +92,11 @@ import {
  *   3. Unmappable keyCodes — set code: null (already broken, user re-records)
  *   4. Ensure all 9 predefined actions exist (replaces ensureDisplayBinding)
  *
- * Single atomic extension.storage.sync.set() call. Idempotent — safe to re-run.
+ * Single atomic chrome.storage.sync.set() call. Idempotent — safe to re-run.
  */
 async function migrateKeyBindingsV2() {
   try {
-    const storage = await extension.storage.sync.get(null);
+    const storage = await chrome.storage.sync.get(null);
     const bindings = storage.keyBindings;
 
     // No bindings in storage → fresh install, v2 defaults applied directly
@@ -177,7 +176,7 @@ async function migrateKeyBindingsV2() {
     }
 
     // Single atomic write
-    await extension.storage.sync.set({
+    await chrome.storage.sync.set({
       keyBindings: migrated,
       schemaVersion: 2,
     });
@@ -193,7 +192,7 @@ async function migrateKeyBindingsV2() {
 /**
  * Listen for storage changes (extension enabled/disabled)
  */
-extension.storage.onChanged.addListener((changes, namespace) => {
+chrome.storage.onChanged.addListener((changes, namespace) => {
   if (namespace === 'sync' && changes.enabled) {
     updateIcon(changes.enabled.newValue !== false);
   }
@@ -202,7 +201,7 @@ extension.storage.onChanged.addListener((changes, namespace) => {
 /**
  * Initialize on install/update
  */
-extension.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async () => {
   console.log('Video Speed Controller installed/updated');
   await migrateConfig();
   await migrateKeyBindingsV2();
@@ -212,7 +211,7 @@ extension.runtime.onInstalled.addListener(async () => {
 /**
  * Initialize on startup
  */
-extension.runtime.onStartup.addListener(async () => {
+chrome.runtime.onStartup.addListener(async () => {
   console.log('Video Speed Controller started');
   await initializeIcon();
 });

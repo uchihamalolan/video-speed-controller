@@ -54,7 +54,7 @@ describe('ControllerCSS', () => {
   });
 
   it('inject.css pins the absolute controller host origin', () => {
-    const css = readFileSync(join(process.cwd(), 'src/styles/inject.css'), 'utf8');
+    const css = readFileSync(join(process.cwd(), 'build/safari/src/styles/inject.css'), 'utf8');
     expect(css).toMatch(/vsc-controller\s*\{[^}]*position:\s*absolute;/s);
     expect(css).toMatch(/vsc-controller\s*\{[^}]*top:\s*0;/s);
     expect(css).toMatch(/vsc-controller\s*\{[^}]*left:\s*0;/s);
@@ -70,7 +70,7 @@ describe('ControllerCSS', () => {
 
   it('implements YouTube autohide on the light-DOM host without :host-context()', () => {
     const css = window.VSC.Constants.DEFAULT_CONTROLLER_CSS;
-    const shadowSource = readFileSync(join(process.cwd(), 'src/ui/shadow-dom.js'), 'utf8');
+    const shadowSource = readFileSync(join(process.cwd(), 'build/safari/src/ui/shadow-dom.js'), 'utf8');
     const selector =
       '.ytp-autohide vsc-controller:not([data-vsc-visibility="show"]):not(.vsc-show)';
 

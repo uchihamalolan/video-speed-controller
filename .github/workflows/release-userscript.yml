@@ -31,11 +31,9 @@ jobs:
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
           HUSKY: '0'
-      - run: npm run lint
-      - run: npm test
-      - name: Build and check the download
+      - run: npm run verify
+      - name: Prepare the verified download
         run: |
-          npm run userscript
           cd release/userscripts
           mv 'Video Speed Controller.user.js' Video-Speed-Controller.user.js
           node --check Video-Speed-Controller.user.js

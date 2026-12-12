@@ -5,7 +5,7 @@
  * whether one media element enforces, suppresses, or re-arms that authority.
  */
 
-import '../../../src/core/arbiter.js';
+import '../../../build/safari/src/core/arbiter.js';
 
 const A = window.VSC.SpeedArbiter;
 const { MODES, EVENTS, RATE_CLASSES, EFFECTS } = A;

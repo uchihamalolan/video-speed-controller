@@ -1,4 +1,3 @@
-import { readDetail } from '../utils/bridge-detail.js';
 /**
  * Video Speed Controller — Main Content Script
  */
@@ -332,11 +331,10 @@ class VideoSpeedExtension {
   /** Live-update the user's custom CSS when options are saved. */
   setupCSSLiveUpdates() {
     document.documentElement.addEventListener('VSC_STORAGE_CHANGED', (e) => {
-      const changes = readDetail(e);
-      if (changes?.customCSS?.newValue === undefined || !this._controllerSheet) {
+      if (e.detail?.customCSS?.newValue === undefined || !this._controllerSheet) {
         return;
       }
-      const customCSS = changes.customCSS.newValue || '';
+      const customCSS = e.detail.customCSS.newValue || '';
       if (customCSS) {
         if (!this._customSheet) {
           this._customSheet = new CSSStyleSheet();
@@ -535,10 +533,10 @@ class VideoSpeedExtension {
 
   // Lifecycle commands from bridge (popup, background, storage changes)
   document.documentElement.addEventListener('VSC_MESSAGE', (event) => {
-    const message = readDetail(event);
+    const message = event.detail;
 
     // Handle namespaced VSC message types
-    if (typeof message?.type === 'string' && message.type.startsWith('VSC_')) {
+    if (message && typeof message === 'object' && message.type && message.type.startsWith('VSC_')) {
       // Every command but teardown acts through the action handler, which
       // exists only once startup has finished. A command that arrives earlier
       // has nothing to act on.

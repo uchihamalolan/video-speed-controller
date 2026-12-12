@@ -45,8 +45,8 @@ export default [
     // ActionHandler.adjustSpeed so the arbiter stays the single decision
     // point. Exceptional sites need a visible inline disable with a
     // justification.
-    files: ['src/**/*.js'],
-    ignores: ['src/site-handlers/**', 'src/core/settings.js'],
+    files: ['build/safari/src/**/*.js'],
+    ignores: ['build/safari/src/site-handlers/**', 'build/safari/src/core/settings.js'],
     rules: {
       'no-restricted-syntax': [
         'error',

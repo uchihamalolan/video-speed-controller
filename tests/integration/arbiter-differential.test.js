@@ -31,8 +31,8 @@
 import { vi } from 'vitest';
 import { resetMockStorage, getMockStorage } from '../helpers/chrome-mock.js';
 import { createMockVideo, createMockKeyboardEvent } from '../helpers/test-utils.js';
-import '../../src/core/arbiter.js';
-import '../../src/core/intent-classifier.js';
+import '../../build/safari/src/core/arbiter.js';
+import '../../build/safari/src/core/intent-classifier.js';
 
 const A = window.VSC.SpeedArbiter;
 const IC = window.VSC.IntentClassifier;
