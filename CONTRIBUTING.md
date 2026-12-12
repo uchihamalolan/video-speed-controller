@@ -1,5 +1,11 @@
 # Contributing
 
+For the Safari port, start with the [build instructions](README.md#build-from-source)
+and [upstream update guide](docs/upstream.md). Keep the Chrome snapshot in
+`upstream/` unchanged. Edit `safari/src/` or `patches/` and run `npm run verify`.
+
+## Original Chrome project
+
 Video Speed Controller is an open source project licensed under the MIT license
 with many contributors. Contributions are welcome, and greatly appreciated.
 

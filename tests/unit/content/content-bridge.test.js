@@ -95,7 +95,7 @@ async function loadBridge() {
   ];
 
   vi.resetModules();
-  await import('../../../src/entries/content-bridge.js');
+  await import('../../../build/safari/src/entries/content-bridge.js');
   await vi.advanceTimersByTimeAsync(60);
 
   restore.forEach((undo) => undo());

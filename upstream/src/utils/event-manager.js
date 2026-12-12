@@ -241,11 +241,7 @@ class EventManager {
    */
   isTypingContext(target) {
     return (
-      target.nodeName === 'INPUT' ||
-      target.nodeName === 'TEXTAREA' ||
-      target.isContentEditable ||
-      // The userscript's closed shadow root retargets settings input to its host.
-      target.hasAttribute?.('data-vsc-panel')
+      target.nodeName === 'INPUT' || target.nodeName === 'TEXTAREA' || target.isContentEditable
     );
   }
 

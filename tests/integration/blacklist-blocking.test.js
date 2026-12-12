@@ -5,7 +5,7 @@
 
 import { installChromeMock, cleanupChromeMock, resetMockStorage } from '../helpers/chrome-mock.js';
 import { createMockVideo, createMockDOM } from '../helpers/test-utils.js';
-import { matchSiteRule, selectSiteRules } from '../../src/utils/site-pattern.js';
+import { matchSiteRule, selectSiteRules } from '../../build/safari/src/utils/site-pattern.js';
 
 /** Whether a legacy blacklist disables `href`, resolved the way the bridge does. */
 const isBlacklisted = (blacklist, href) =>

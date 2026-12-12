@@ -1,0 +1,4 @@
+# Preserve upstream bytes, including line endings.
+upstream/** -text
+# A blank context line in a unified diff contains one space.
+patches/*.patch text eol=lf whitespace=-blank-at-eol

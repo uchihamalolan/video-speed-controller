@@ -1,0 +1,39 @@
+diff --git a/src/ui/options/options.html b/src/ui/options/options.html
+index 61884d1..6066027 100644
+--- a/src/ui/options/options.html
++++ b/src/ui/options/options.html
+@@ -155,7 +155,7 @@ vsc-controller { top: 50px !important; }
+       <section>
+         <div id="faq">
+           <ul class="faq-toc">
+-            <li><a href="#faq-local">Local files / Incognito</a></li>
++            <li><a href="#faq-local">Website access / Private Browsing</a></li>
+             <li><a href="#faq-disable">Disable on a site</a></li>
+             <li><a href="#faq-site-speed">Default speed per site</a></li>
+             <li><a href="#faq-remember">Remember speed</a></li>
+@@ -167,20 +167,13 @@ vsc-controller { top: 50px !important; }
+           </ul>
+           <hr />
+ 
+-          <h4 id="faq-local">
+-            The speed controls are not showing up for local videos or Incognito mode?
+-          </h4>
++          <h4 id="faq-local">How do I allow access to a website or Private Browsing?</h4>
+           <p>
+-            To enable playback of local media (e.g. File &gt; Open File) or Incognito mode, you need
+-            to manually grant additional permissions to the extension.
++            In Safari &gt; Settings &gt; Extensions, select Video Speed Controller. Allow access
++            to the website and any embedded video host, then reload the page. For private
++            windows, also enable “Allow in Private Browsing”. The extension runs on HTTP
++            and HTTPS pages.
+           </p>
+-          <ul>
+-            <li>In a new tab, navigate to <code>chrome://extensions</code></li>
+-            <li>
+-              Find "Video Speed Controller" extension in the list and enable "Allow access to file
+-              URLs" and/or "Allow in Incognito".
+-            </li>
+-          </ul>
+ 
+           <h4 id="faq-disable">How do I disable the extension on a specific site?</h4>
+           <p>

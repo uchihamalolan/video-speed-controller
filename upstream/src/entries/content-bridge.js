@@ -1,7 +1,5 @@
-import { readDetail } from '../utils/bridge-detail.js';
-import { extension } from '../utils/extension.js';
 /**
- * Content Bridge — ISOLATED world thin bridge for extension.* API access.
+ * Content Bridge — ISOLATED world thin bridge for chrome.* API access.
  *
  * Runs at document_start and talks to inject.js (MAIN world) through
  * CustomEvents on document.documentElement. The page can read every one of
@@ -24,11 +22,11 @@ import {
   resolveRuntimeSettings,
 } from '../utils/runtime-settings.js';
 
-let docEl;
+const docEl = document.documentElement;
 let bridgeInitialized = false;
 
 function dispatch(type, detail) {
-  docEl.dispatchEvent(new CustomEvent(type, { detail: JSON.stringify(detail) }));
+  docEl.dispatchEvent(new CustomEvent(type, { detail }));
 }
 
 function dispatchAbort() {
@@ -49,7 +47,6 @@ function applyChanges(stored, changes) {
 }
 
 function init() {
-  docEl = document.documentElement;
   try {
     // Double-injection guard (module-level flag resets on page navigation)
     if (bridgeInitialized) {
@@ -75,7 +72,7 @@ function init() {
 
     // Start the read without awaiting it. The request listener is installed in
     // this same task, so MAIN cannot fire into a listener-free window.
-    const storageRead = extension.storage.sync
+    const storageRead = chrome.storage.sync
       .get(null)
       .then(
         (snapshot) => {
@@ -112,7 +109,7 @@ function init() {
       { once: true }
     );
 
-    extension.storage.onChanged.addListener((changes, areaName) => {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== 'sync') {
         return;
       }
@@ -146,7 +143,7 @@ function init() {
     });
 
     // Popup commands are rebuilt from their known fields, never forwarded.
-    extension.runtime.onMessage.addListener((request) => {
+    chrome.runtime.onMessage.addListener((request) => {
       const command = bridgeActive ? readCommand(request) : null;
       if (command) {
         dispatch('VSC_MESSAGE', command);
@@ -161,12 +158,12 @@ function init() {
           return;
         }
 
-        const lastSpeed = normalizeRememberedSpeed(readDetail(event)?.lastSpeed);
+        const lastSpeed = normalizeRememberedSpeed(event.detail?.lastSpeed);
         if (lastSpeed === null) {
           return;
         }
 
-        extension.storage.sync.set({ lastSpeed }).catch((error) => {
+        chrome.storage.sync.set({ lastSpeed }).catch((error) => {
           console.warn('[VSC] Could not remember speed:', error);
         });
       } catch (err) {
@@ -181,15 +178,4 @@ function init() {
   }
 }
 
-// At document_start WebKit can invoke the bridge before parsing <html>.
-if (document.documentElement) {
-  init();
-} else {
-  const observer = new MutationObserver(() => {
-    if (document.documentElement) {
-      observer.disconnect();
-      init();
-    }
-  });
-  observer.observe(document, { childList: true });
-}
+init();

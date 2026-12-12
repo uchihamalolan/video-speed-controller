@@ -44,16 +44,40 @@ function validateExtension() {
   );
 
   // Check source structure (still needed for unit tests)
-  test('src/content/inject.js exists', existsSync(join(extensionRoot, 'src/content/inject.js')));
-  test('src/core/ directory exists', existsSync(join(extensionRoot, 'src/core')));
-  test('src/utils/ directory exists', existsSync(join(extensionRoot, 'src/utils')));
-  test('src/ui/ directory exists', existsSync(join(extensionRoot, 'src/ui')));
+  test(
+    'build/safari/src/content/inject.js exists',
+    existsSync(join(extensionRoot, 'build/safari/src/content/inject.js'))
+  );
+  test(
+    'build/safari/src/core/ directory exists',
+    existsSync(join(extensionRoot, 'build/safari/src/core'))
+  );
+  test(
+    'build/safari/src/utils/ directory exists',
+    existsSync(join(extensionRoot, 'build/safari/src/utils'))
+  );
+  test(
+    'build/safari/src/ui/ directory exists',
+    existsSync(join(extensionRoot, 'build/safari/src/ui'))
+  );
 
   // Check key modules
-  test('VideoController exists', existsSync(join(extensionRoot, 'src/core/video-controller.js')));
-  test('Settings module exists', existsSync(join(extensionRoot, 'src/core/settings.js')));
-  test('ActionHandler exists', existsSync(join(extensionRoot, 'src/core/action-handler.js')));
-  test('ShadowDOM manager exists', existsSync(join(extensionRoot, 'src/ui/shadow-dom.js')));
+  test(
+    'VideoController exists',
+    existsSync(join(extensionRoot, 'build/safari/src/core/video-controller.js'))
+  );
+  test(
+    'Settings module exists',
+    existsSync(join(extensionRoot, 'build/safari/src/core/settings.js'))
+  );
+  test(
+    'ActionHandler exists',
+    existsSync(join(extensionRoot, 'build/safari/src/core/action-handler.js'))
+  );
+  test(
+    'ShadowDOM manager exists',
+    existsSync(join(extensionRoot, 'build/safari/src/ui/shadow-dom.js'))
+  );
 
   // Validate manifest.json structure
   try {
@@ -99,7 +123,10 @@ function validateExtension() {
 
   // Check main inject script
   try {
-    const injectScript = readFileSync(join(extensionRoot, 'src/content/inject.js'), 'utf8');
+    const injectScript = readFileSync(
+      join(extensionRoot, 'build/safari/src/content/inject.js'),
+      'utf8'
+    );
 
     test('Inject script exports VSC_controller', injectScript.includes('window.VSC_controller'));
     test('Inject script initializes extension', injectScript.includes('initialize'));

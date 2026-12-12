@@ -67,8 +67,8 @@ the overlay's appearance. Click **Save** and reload the affected tabs.
 
 ## Build from source
 
-For contributors, use Node.js 24.15 or newer in the 24.x series. From the
-repository directory, run
+For contributors, install Git and Node.js 24.15 or newer in the 24.x series.
+From the repository directory, run
 
 ```sh
 PUPPETEER_SKIP_DOWNLOAD=true npm ci
@@ -79,7 +79,24 @@ The build creates `release/userscripts/Video Speed Controller.user.js`.
 Copy that file into your Userscripts folder to test local changes. Generated
 files are excluded from Git.
 
-### Publish a release
+### Keep up with the Chrome extension
+
+Every Monday, [Check Chrome releases](https://github.com/uchihamalolan/video-speed-controller/actions/workflows/sync-upstream.yml)
+checks the latest stable upstream release. A new minor or major series opens a
+sync PR if the patches apply. For a patch on the current series, use **Run
+workflow** and select **Include the latest stable patch**.
+
+Review the changes and checks before merging. The release workflow verifies
+the merged sync commit, tags it with the upstream version, and publishes the
+download. Regular pull requests do not publish releases.
+
+The original Chrome source lives in `upstream/`. Safari additions live in
+`safari/src/` and compatibility edits in `patches/`. With a local clone of
+the original repository at `../videospeed`, run `npm run sync-upstream -- --check`
+to preview an update. See [Updating the Chrome source](docs/upstream.md)
+for the sync procedure and how to handle conflicts.
+
+### Publish a release manually
 
 Update the version in `package.json` and `package-lock.json`, commit the
 changes and push the commit to `main`. From that commit, run
@@ -113,8 +130,7 @@ both targets if needed, and press Command–R. For an unsigned build, enable
 packaging tools are unavailable, the command builds a ZIP in `release/`
 for temporary installation.
 
-Run `npm test` and `npm run lint` for the JavaScript checks. After building,
-run `node tests/e2e/validate-extension.js` to check the extension package.
+Run `npm run verify` for lint, tests, the Userscripts build, and package validation.
 
 ## License
 

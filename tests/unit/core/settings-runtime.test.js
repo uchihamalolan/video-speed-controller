@@ -47,8 +47,8 @@ describe('VideoSpeedConfig — MAIN world (runtime settings)', () => {
     delete globalThis.chrome;
 
     vi.resetModules();
-    await import('../../../src/core/storage-manager.js');
-    await import('../../../src/core/settings.js');
+    await import('../../../build/safari/src/core/storage-manager.js');
+    await import('../../../build/safari/src/core/settings.js');
 
     VideoSpeedConfig = window.VSC.VideoSpeedConfig;
   });

@@ -3,7 +3,7 @@
  * Tests regex patterns with and without flags
  */
 
-import { matchSiteRule, selectSiteRules } from '../../../src/utils/site-pattern.js';
+import { matchSiteRule, selectSiteRules } from '../../../build/safari/src/utils/site-pattern.js';
 
 /** Whether a legacy blacklist disables `href`, resolved the way the bridge does. */
 const isBlacklisted = (blacklist, href) =>

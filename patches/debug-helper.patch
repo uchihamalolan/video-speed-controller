@@ -1,0 +1,16 @@
+diff --git a/src/utils/debug-helper.js b/src/utils/debug-helper.js
+index 56ede76..0e7458e 100644
+--- a/src/utils/debug-helper.js
++++ b/src/utils/debug-helper.js
+@@ -282,9 +282,9 @@ class DebugHelper {
+         console.log(`🔧 Debug: Simulating popup message ${index + 1}:`, message);
+ 
+         // Dispatch the same event that content script would dispatch
+-        window.dispatchEvent(
++        document.documentElement.dispatchEvent(
+           new CustomEvent('VSC_MESSAGE', {
+-            detail: message,
++            detail: JSON.stringify(message),
+           })
+         );
+       }, index * 1500); // 1.5 second delays

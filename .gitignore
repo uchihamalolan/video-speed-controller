@@ -24,7 +24,7 @@ build/
 videospeed-*.zip
 
 # Generated Safari project and Xcode build products
-/safari/
+/safari/Video Speed Controller/
 DerivedData/
 xcuserdata/
 *.xcuserstate

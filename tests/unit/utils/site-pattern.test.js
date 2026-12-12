@@ -6,7 +6,7 @@ import {
   DEFAULT_SITE_RULES,
   matchSiteRule,
   selectSiteRules,
-} from '../../../src/utils/site-pattern.js';
+} from '../../../build/safari/src/utils/site-pattern.js';
 
 // --- matchSiteRule() ---
 

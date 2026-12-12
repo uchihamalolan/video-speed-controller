@@ -9,50 +9,50 @@
  */
 export async function loadCoreModules() {
   // Core utilities (order matters due to dependencies)
-  await import('../../src/utils/constants.js');
-  await import('../../src/utils/logger.js');
-  await import('../../src/utils/dom-utils.js');
+  await import('../../build/safari/src/utils/constants.js');
+  await import('../../build/safari/src/utils/logger.js');
+  await import('../../build/safari/src/utils/dom-utils.js');
   // Speed arbitration decision core — constructed by EventManager and
   // VideoController, so must be registered before either is instantiated.
-  await import('../../src/core/arbiter.js');
-  await import('../../src/core/intent-classifier.js');
-  await import('../../src/core/speed-arbitration.js');
-  await import('../../src/core/controller-visibility.js');
+  await import('../../build/safari/src/core/arbiter.js');
+  await import('../../build/safari/src/core/intent-classifier.js');
+  await import('../../build/safari/src/core/speed-arbitration.js');
+  await import('../../build/safari/src/core/controller-visibility.js');
 
-  await import('../../src/utils/event-manager.js');
+  await import('../../build/safari/src/utils/event-manager.js');
 
   // Storage and settings
-  await import('../../src/core/storage-manager.js');
-  await import('../../src/core/settings.js');
+  await import('../../build/safari/src/core/storage-manager.js');
+  await import('../../build/safari/src/core/settings.js');
 
   // State management
-  await import('../../src/core/state-manager.js');
+  await import('../../build/safari/src/core/state-manager.js');
 
   // Site handlers
-  await import('../../src/site-handlers/base-handler.js');
-  await import('../../src/site-handlers/netflix-handler.js');
-  await import('../../src/site-handlers/youtube-handler.js');
-  await import('../../src/site-handlers/facebook-handler.js');
-  await import('../../src/site-handlers/amazon-handler.js');
-  await import('../../src/site-handlers/apple-handler.js');
-  await import('../../src/site-handlers/dailymotion-handler.js');
-  await import('../../src/site-handlers/instagram-handler.js');
-  await import('../../src/site-handlers/frame-handler.js');
-  await import('../../src/site-handlers/index.js');
+  await import('../../build/safari/src/site-handlers/base-handler.js');
+  await import('../../build/safari/src/site-handlers/netflix-handler.js');
+  await import('../../build/safari/src/site-handlers/youtube-handler.js');
+  await import('../../build/safari/src/site-handlers/facebook-handler.js');
+  await import('../../build/safari/src/site-handlers/amazon-handler.js');
+  await import('../../build/safari/src/site-handlers/apple-handler.js');
+  await import('../../build/safari/src/site-handlers/dailymotion-handler.js');
+  await import('../../build/safari/src/site-handlers/instagram-handler.js');
+  await import('../../build/safari/src/site-handlers/frame-handler.js');
+  await import('../../build/safari/src/site-handlers/index.js');
 
   // Core controllers
-  await import('../../src/core/action-handler.js');
-  await import('../../src/core/video-controller.js');
+  await import('../../build/safari/src/core/action-handler.js');
+  await import('../../build/safari/src/core/video-controller.js');
 
   // UI components
-  await import('../../src/ui/controls.js');
-  await import('../../src/ui/drag-handler.js');
-  await import('../../src/ui/shadow-dom.js');
-  await import('../../src/ui/vsc-controller-element.js');
+  await import('../../build/safari/src/ui/controls.js');
+  await import('../../build/safari/src/ui/drag-handler.js');
+  await import('../../build/safari/src/ui/shadow-dom.js');
+  await import('../../build/safari/src/ui/vsc-controller-element.js');
 
   // Observers
-  await import('../../src/observers/mutation-observer.js');
-  await import('../../src/observers/media-observer.js');
+  await import('../../build/safari/src/observers/mutation-observer.js');
+  await import('../../build/safari/src/observers/media-observer.js');
 }
 
 /**
@@ -60,15 +60,15 @@ export async function loadCoreModules() {
  */
 export async function loadInjectModules() {
   await loadCoreModules();
-  await import('../../src/content/inject.js');
+  await import('../../build/safari/src/content/inject.js');
 }
 
 /**
  * Load minimal modules for lightweight tests
  */
 export async function loadMinimalModules() {
-  await import('../../src/utils/constants.js');
-  await import('../../src/utils/logger.js');
-  await import('../../src/core/storage-manager.js');
-  await import('../../src/core/settings.js');
+  await import('../../build/safari/src/utils/constants.js');
+  await import('../../build/safari/src/utils/logger.js');
+  await import('../../build/safari/src/core/storage-manager.js');
+  await import('../../build/safari/src/core/settings.js');
 }

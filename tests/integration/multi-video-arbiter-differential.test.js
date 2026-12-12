@@ -10,7 +10,7 @@
 import { vi } from 'vitest';
 import { installChromeMock, cleanupChromeMock, resetMockStorage } from '../helpers/chrome-mock.js';
 import { createMockVideo } from '../helpers/test-utils.js';
-import '../../src/core/arbiter.js';
+import '../../build/safari/src/core/arbiter.js';
 
 const A = window.VSC.SpeedArbiter;
 

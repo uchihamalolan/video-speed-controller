@@ -1,3 +1,5 @@
+import { sourceDir } from './sources.mjs';
+import path from 'node:path';
 import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
 
@@ -9,8 +11,11 @@ const icon = await readFile('dist/assets/icons/icon48.png', 'base64');
 // No remote resources or runtime code evaluation are needed.
 async function page(name) {
   const path = `dist/ui/${name}/${name}`;
-  const html = (await read(`${path}.html`))
-    .match(/<body>([\s\S]*?)<\/body>/i)[1]
+  const body = (await read(`${path}.html`)).match(/<body>([\s\S]*?)<\/body>/i)?.[1];
+  if (!body || (name === 'options' && !body.includes('../../assets/icons/icon48.png'))) {
+    throw new Error(`Upstream ${name} markup changed. Review the userscript panel wrapper.`);
+  }
+  const html = body
     .replace('../../assets/icons/icon48.png', `data:image/png;base64,${icon}`)
     .replace('select Video Speed Controller.', 'select Userscripts.');
   const css = (await read(`${path}.css`))
@@ -42,12 +47,13 @@ const header = `// ==UserScript==
 /* ${await read('LICENSE')} */`;
 
 await build({
+  absWorkingDir: path.resolve(sourceDir),
   entryPoints: ['src/userscript.js'],
   bundle: true,
   target: 'safari18',
   format: 'iife',
   banner: { js: header },
-  outfile: 'release/userscripts/Video Speed Controller.user.js',
+  outfile: path.resolve('release/userscripts/Video Speed Controller.user.js'),
   loader: { '.css': 'text' },
   plugins: [
     {
