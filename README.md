@@ -4,41 +4,28 @@ Change the speed of HTML5 videos in Safari with keyboard shortcuts or a draggabl
 on-video indicator. You can also jump forward or back, set a marker, remember
 your last speed, and choose different defaults for individual sites.
 
-This macOS port adapts [Video Speed Controller 0.11.2](https://github.com/igrigorik/videospeed/tree/f586f0ef97f82d41fa590730373fcc511db4d27f)
-for Safari 18 and later. It reuses the original overlay, speed presets, and settings editor.
+[![Download for Safari](https://img.shields.io/badge/Download_for_Safari-.user.js-0969da?style=for-the-badge&logo=safari&logoColor=white)](https://github.com/uchihamalolan/video-speed-controller/releases/latest/download/Video-Speed-Controller.user.js)
+
+For Safari 18 or later on Mac. The download works with the free **Userscripts**
+extension and stays installed after you quit Safari or restart your Mac.
 
 ## Install with Userscripts
 
-For everyday use, install the controller through the free **Userscripts** Safari
-extension. It stays installed when you quit Safari or restart your Mac. You
-don't need Xcode, a paid developer account, or Safari's unsigned extension mode.
-
-1. Install [Userscripts for Mac](https://apps.apple.com/app/userscripts/id1463298887).
+1. **Install [Userscripts for Mac](https://apps.apple.com/app/userscripts/id1463298887)** from the App Store.
    Open the app and locate or choose your scripts folder.
-2. Build the script from this repository with Node.js 24.15 or newer in the
-   24.x series. If you already have the `.user.js` file, skip to step 3.
+2. **[Download Video-Speed-Controller.user.js](https://github.com/uchihamalolan/video-speed-controller/releases/latest/download/Video-Speed-Controller.user.js)**.
+   In Finder, move the downloaded file from Downloads into your scripts folder.
+3. **Enable Userscripts** in Safari → Settings → Extensions. Allow access to
+   the websites where you watch videos, then reload a video page.
 
-   ```sh
-   git clone https://github.com/uchihamalolan/video-speed-controller.git
-   cd video-speed-controller
-   PUPPETEER_SKIP_DOWNLOAD=true npm ci
-   npm run userscript
-   ```
+Press **D** to speed up by 0.1× and **R** to reset to 1×. The indicator on
+the video should change with each keypress. Press **Option–Shift–V** for
+presets and settings.
 
-3. Copy **`release/userscripts/Video Speed Controller.user.js`** into the
-   scripts folder from step 1. The build generates this file locally. Only
-   this one file needs to go into Userscripts.
-4. In **Safari → Settings → Extensions**, enable **Userscripts** and allow
-   access to the sites where you watch videos. If you previously loaded the
-   standalone Video Speed Controller extension, disable or remove it to
-   avoid duplicate overlays.
-5. Reload a video page. Press **D** to speed up by 0.1×, then **R** to reset
-   to 1×. The indicator on the video should reflect both changes.
-
-To update, pull the latest changes, run `npm ci` with the same environment
-variable and `npm run userscript` again, then replace the file in your
-scripts folder. Keep the same filename so Userscripts can find your saved
-preferences. Reload open video tabs.
+**Updating?** Download the latest file using the same button and replace
+your existing copy. Keep its original filename so Userscripts can find your
+saved preferences. If you previously built the script yourself, keep the
+name `Video Speed Controller.user.js` with spaces. Reload open video tabs.
 
 ## Use the controller
 
@@ -78,6 +65,36 @@ the overlay's appearance. Click **Save** and reload the affected tabs.
   separately. Before removing the old copy, use the dropdown beside **Save**
   to export its settings. Import the file from the same menu in Userscripts.
 
+## Build from source
+
+For contributors, use Node.js 24.15 or newer in the 24.x series. From the
+repository directory, run
+
+```sh
+PUPPETEER_SKIP_DOWNLOAD=true npm ci
+npm run userscript
+```
+
+The build creates `release/userscripts/Video Speed Controller.user.js`.
+Copy that file into your Userscripts folder to test local changes. Generated
+files are excluded from Git.
+
+### Publish a release
+
+Update the version in `package.json` and `package-lock.json`, commit the
+changes and push the commit to `main`. From that commit, run
+
+```sh
+tag="v$(node -p "require('./package.json').version")"
+git tag "$tag"
+git push origin "$tag"
+```
+
+[GitHub Actions](https://github.com/uchihamalolan/video-speed-controller/actions/workflows/release-userscript.yml)
+checks the tag against the package version, runs lint and tests, and builds
+the script. It publishes `Video-Speed-Controller.user.js` as a GitHub Release
+asset. The download button always points to the latest release.
+
 ## Standalone extension for development
 
 To test the Safari toolbar popup, disable the userscript and run `npm run build`
@@ -101,4 +118,5 @@ run `node tests/e2e/validate-extension.js` to check the extension package.
 
 ## License
 
-[MIT](LICENSE) · Copyright (c) 2014 Ilya Grigorik
+This macOS port adapts [Video Speed Controller 0.11.2](https://github.com/igrigorik/videospeed/tree/f586f0ef97f82d41fa590730373fcc511db4d27f)
+under the [MIT License](LICENSE). Copyright (c) 2014 Ilya Grigorik.
