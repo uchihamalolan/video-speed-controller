@@ -81,13 +81,22 @@ files are excluded from Git.
 
 ### Keep up with the Chrome extension
 
+Every Monday, [Check Chrome releases](https://github.com/uchihamalolan/video-speed-controller/actions/workflows/sync-upstream.yml)
+checks the latest stable upstream release. A new minor or major series opens a
+sync PR if the patches apply. For a patch on the current series, use **Run
+workflow** and select **Include the latest stable patch**.
+
+Review the changes and checks before merging. The release workflow verifies
+the merged sync commit, tags it with the upstream version, and publishes the
+download. Regular pull requests do not publish releases.
+
 The original Chrome source lives in `upstream/`. Safari additions live in
 `safari/src/` and compatibility edits in `patches/`. With a local clone of
 the original repository at `../videospeed`, run `npm run sync-upstream -- --check`
 to preview an update. See [Updating the Chrome source](docs/upstream.md)
 for the sync procedure and how to handle conflicts.
 
-### Publish a release
+### Publish a release manually
 
 Update the version in `package.json` and `package-lock.json`, commit the
 changes and push the commit to `main`. From that commit, run

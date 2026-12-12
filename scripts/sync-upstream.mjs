@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { releaseKind } from './upstream-version.mjs';
 import { assemble, fingerprint, verifyUpstream } from './sources.mjs';
 
 const {
@@ -62,8 +63,15 @@ function sync(temp) {
     );
   }
 
-  console.log(`Changes from ${current} to ${commit}:\n${git('diff', '--stat', current, commit)}`);
   const version = JSON.parse(git('show', `${commit}:package.json`)).version;
+  const kind = releaseKind(pin.version, version);
+  if (!ref && kind !== 'major' && kind !== 'minor') {
+    console.log(
+      `Skipping ${kind} release ${version}. Preview explicitly with --ref ${commit} --check.`
+    );
+    return;
+  }
+  console.log(`Changes from ${current} to ${commit}:\n${git('diff', '--stat', current, commit)}`);
   const candidate = path.join(temp, 'candidate');
   exportSnapshot(commit, candidate);
   assemble(candidate, path.join(temp, 'preview'));

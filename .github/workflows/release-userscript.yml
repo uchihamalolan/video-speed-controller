@@ -1,6 +1,9 @@
 name: Release Safari userscript
 
 on:
+  pull_request:
+    types: [closed]
+    branches: [main]
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
@@ -10,23 +13,34 @@ permissions:
 
 jobs:
   release:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.merged == true &&
+       github.event.pull_request.user.login == 'github-actions[bot]' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.head_ref, 'sync/upstream-v'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24.x'
           cache: npm
-      - name: Check tag against package version
+      - name: Check version and release target
         run: |
-          expected="v$(node -p "require('./package.json').version")"
-          if [[ "$GITHUB_REF_NAME" != "$expected" ]]; then
-            echo "::error::Expected $expected but got $GITHUB_REF_NAME"
-            exit 1
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            test "$GITHUB_HEAD_REF" = "sync/upstream-v$version"
+            test "$(node -p "require('./upstream.lock.json').version")" = "$version"
+          else
+            test "$GITHUB_REF_NAME" = "v$version"
           fi
+          echo "TAG=v$version" >> "$GITHUB_ENV"
       - run: npm ci
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
@@ -37,12 +51,22 @@ jobs:
           cd release/userscripts
           mv 'Video Speed Controller.user.js' Video-Speed-Controller.user.js
           node --check Video-Speed-Controller.user.js
-          grep -Fx "// @version      ${GITHUB_REF_NAME#v}" Video-Speed-Controller.user.js
+          grep -Fx "// @version      ${TAG#v}" Video-Speed-Controller.user.js
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release/userscripts/Video-Speed-Controller.user.js \
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            sha=$(git rev-parse HEAD)
+            existing=$(git ls-remote --refs origin "refs/tags/$TAG" | cut -f1)
+            if [[ -z "$existing" ]]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$sha"
+            elif [[ "$existing" != "$sha" ]]; then
+              echo "::error::Tag $TAG already points to a different commit"
+              exit 1
+            fi
+          fi
+          gh release create "$TAG" release/userscripts/Video-Speed-Controller.user.js \
             --verify-tag \
-            --title "Video Speed Controller for Safari $GITHUB_REF_NAME" \
+            --title "Video Speed Controller for Safari $TAG" \
             --notes "Download **Video-Speed-Controller.user.js** under Assets and copy it into your Userscripts folder. [Safari setup and shortcuts]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY#install-with-userscripts)"

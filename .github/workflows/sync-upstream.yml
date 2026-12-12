@@ -1,0 +1,88 @@
+name: Check Chrome releases
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      include_patch:
+        description: Include the latest stable patch on the current series
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-sync
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INCLUDE_PATCH: ${{ inputs.include_patch }}
+        run: |
+          tag=$(gh api repos/igrigorik/videospeed/releases/latest --jq .tag_name)
+          node scripts/check-release.mjs "$tag"
+
+  propose:
+    needs: check
+    if: needs.check.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      BRANCH: sync/upstream-${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --state all --head "$BRANCH" --base main --json number --jq length)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - if: steps.existing.outputs.count == '0'
+        uses: actions/checkout@v6
+        with:
+          repository: igrigorik/videospeed
+          ref: refs/tags/${{ env.TAG }}
+          path: build/chrome
+          fetch-depth: 0
+          persist-credentials: false
+      - if: steps.existing.outputs.count == '0'
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+      - name: Verify compatibility and match the upstream version
+        if: steps.existing.outputs.count == '0'
+        run: |
+          node scripts/sync-upstream.mjs --repo build/chrome --ref HEAD
+          test "v$(node -p "require('./upstream.lock.json').version")" = "$TAG"
+          npm version "${TAG#v}" --no-git-tag-version --ignore-scripts
+          git add -- upstream upstream.lock.json package.json package-lock.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Sync Chrome $TAG"
+      - name: Open a pull request for human review
+        if: steps.existing.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "Sync Chrome $TAG" \
+            --body "Review [upstream changes](https://github.com/igrigorik/videospeed/releases/tag/$TAG) and Safari checks. Merging this PR will tag the verified merge commit and publish the Safari userscript as $TAG."
