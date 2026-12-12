@@ -1,0 +1,65 @@
+{
+  "name": "video-speed-controller",
+  "version": "0.11.2",
+  "description": "Speed up, slow down, advance and rewind HTML5 audio/video with shortcuts",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "prebuild": "node scripts/clean.mjs dist",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit/",
+    "test:integration": "vitest run tests/integration/",
+    "test:tlc": "node scripts/tlc.mjs",
+    "test:e2e": "npm run build && node tests/e2e/run-e2e.js",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint \"src/**/*.js\" \"tests/**/*.js\"",
+    "lint:fix": "eslint \"src/**/*.js\" \"tests/**/*.js\" --fix",
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
+    "build:release": "node scripts/build.mjs --release",
+    "prerelease": "npm run clean && npm run lint && npm test && npm run test:tlc",
+    "release": "npm run build:release && node scripts/package-release.js",
+    "release:github": "node scripts/github-release.js",
+    "clean": "node scripts/clean.mjs dist release",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.js": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css,html}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "archiver": "^8.0.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "fs-extra": "^11.4.1",
+    "globals": "^17.14.0",
+    "husky": "^9.1.7",
+    "jsdom": "^31.0.1",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2",
+    "puppeteer": "^25.19.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "semi": true,
+    "tabWidth": 2,
+    "trailingComma": "es5",
+    "printWidth": 100
+  },
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "^11.0.1"
+    }
+  }
+}
