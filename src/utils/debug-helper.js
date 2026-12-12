@@ -282,9 +282,9 @@ class DebugHelper {
         console.log(`🔧 Debug: Simulating popup message ${index + 1}:`, message);
 
         // Dispatch the same event that content script would dispatch
-        window.dispatchEvent(
+        document.documentElement.dispatchEvent(
           new CustomEvent('VSC_MESSAGE', {
-            detail: message,
+            detail: JSON.stringify(message),
           })
         );
       }, index * 1500); // 1.5 second delays

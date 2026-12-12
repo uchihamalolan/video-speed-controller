@@ -124,6 +124,19 @@ describe('EventManager Matching', () => {
       expect(actions).toEqual([]);
     });
 
+    it('ignores shortcuts while editing the userscript settings panel', () => {
+      const { eventManager, actions } = setupEnv(FASTER);
+      const host = mockDOM.container.appendChild(document.createElement('div'));
+      host.dataset.vscPanel = '';
+      const field = host
+        .attachShadow({ mode: 'closed' })
+        .appendChild(document.createElement('input'));
+
+      typeInto(eventManager, field);
+
+      expect(actions).toEqual([]);
+    });
+
     it('ignores a key typed into a field two shadow roots deep', () => {
       const { eventManager, actions } = setupEnv(FASTER);
       const inner = shadowHost().shadowRoot.appendChild(document.createElement('div'));

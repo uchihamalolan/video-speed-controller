@@ -9,13 +9,30 @@
 local
 AGENTS*.md
 
-# Build artifacts
+# Dependencies and test output
+node_modules/
+coverage/
+tests/e2e/screenshots/
+
+# Generated extension bundles, userscripts and release archives
+dist/
+release/
+build/
+*.user.js
+*.js.map
+*.css.map
+videospeed-*.zip
+
+# Generated Safari project and Xcode build products
 /safari/
-dist
-release
-tests/e2e/screenshots
-node_modules
-coverage
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive/
+*.xcresult/
+*.app/
+*.appex/
+*.dSYM/
 
 # TLC model-checker artifacts (specs/)
 specs/states/

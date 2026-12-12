@@ -30,16 +30,18 @@ function validateExtension() {
   };
 
   // Check core files
-  test('manifest.json exists', existsSync(join(extensionRoot, 'manifest.json')));
-  test('inject.css exists', existsSync(join(extensionRoot, 'src/styles/inject.css')));
-  test('shadow.css exists', existsSync(join(extensionRoot, 'src/styles/shadow.css')));
+  test('manifest.json exists', existsSync(join(extensionRoot, 'dist/manifest.json')));
+  test('inject.css exists', existsSync(join(extensionRoot, 'dist/styles/inject.css')));
 
   // Check bundled files
-  test('dist/content.js exists', existsSync(join(extensionRoot, 'dist/content.js')));
+  test('dist/content-bridge.js exists', existsSync(join(extensionRoot, 'dist/content-bridge.js')));
   test('dist/inject.js exists', existsSync(join(extensionRoot, 'dist/inject.js')));
   test('dist/background.js exists', existsSync(join(extensionRoot, 'dist/background.js')));
-  test('dist/popup.js exists', existsSync(join(extensionRoot, 'dist/popup.js')));
-  test('dist/options.js exists', existsSync(join(extensionRoot, 'dist/options.js')));
+  test('dist/ui/popup/popup.js exists', existsSync(join(extensionRoot, 'dist/ui/popup/popup.js')));
+  test(
+    'dist/ui/options/options.js exists',
+    existsSync(join(extensionRoot, 'dist/ui/options/options.js'))
+  );
 
   // Check source structure (still needed for unit tests)
   test('src/content/inject.js exists', existsSync(join(extensionRoot, 'src/content/inject.js')));
@@ -55,17 +57,33 @@ function validateExtension() {
 
   // Validate manifest.json structure
   try {
-    const manifest = JSON.parse(readFileSync(join(extensionRoot, 'manifest.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(extensionRoot, 'dist/manifest.json'), 'utf8'));
 
     test('Manifest version is 3', manifest.manifest_version === 3);
     test(
       'Content scripts defined',
       manifest.content_scripts && manifest.content_scripts.length > 0
     );
-    test(
-      'Content script uses bundled file',
-      manifest.content_scripts[0].js && manifest.content_scripts[0].js[0] === 'dist/content.js'
-    );
+    for (const [world, file] of [
+      ['ISOLATED', 'content-bridge.js'],
+      ['MAIN', 'inject.js'],
+    ]) {
+      test(
+        `${file} runs in ${world}`,
+        manifest.content_scripts.some(
+          (script) => script.world === world && script.js.includes(file)
+        )
+      );
+    }
+    for (const file of [
+      manifest.background.service_worker,
+      manifest.action.default_popup,
+      manifest.options_ui.page,
+      ...Object.values(manifest.icons),
+      ...Object.values(manifest.action.default_icon),
+    ]) {
+      test(`Manifest resource ${file} exists`, existsSync(join(extensionRoot, 'dist', file)));
+    }
     test(
       'Required permissions present',
       manifest.permissions && manifest.permissions.includes('storage')
@@ -91,7 +109,7 @@ function validateExtension() {
 
   // Verify no references to deleted files
   try {
-    const manifest = JSON.parse(readFileSync(join(extensionRoot, 'manifest.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(extensionRoot, 'dist/manifest.json'), 'utf8'));
     const manifestStr = JSON.stringify(manifest);
     test('No reference to injector.js', !manifestStr.includes('injector.js'));
     test('No reference to module-loader.js', !manifestStr.includes('module-loader.js'));
@@ -123,12 +141,7 @@ function validateExtension() {
 
   if (failed === 0) {
     console.log('\n🎉 Extension structure is valid and ready for testing!');
-    console.log('\n📋 Next Steps:');
-    console.log('1. Load extension in Chrome (chrome://extensions/ → Load unpacked)');
-    console.log('2. Navigate to: https://www.youtube.com/watch?v=gGCJOTvECVQ');
-    console.log('3. Verify speed controller appears on video');
-    console.log('4. Test speed controls and keyboard shortcuts');
-    console.log('\nSee tests/e2e/manual-test-guide.md for detailed testing instructions.');
+    console.log('In Safari > Settings > Developer > Add Temporary Extension, select dist/.');
   } else {
     console.log('\n⚠️ Please fix the failed validation items before testing.');
   }
